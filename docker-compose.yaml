@@ -1,0 +1,15 @@
+services:
+  web:
+    build: .
+    environment:
+      DB_CONNSTR: mongodb://db/boardgameapp
+    ports:
+      - "9000:9000"
+    depends_on:
+      - db
+
+  db:
+    image: mongo
+
+networks:
+  default:

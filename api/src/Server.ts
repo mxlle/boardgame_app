@@ -1,16 +1,26 @@
+import fs from 'fs'
+import path from 'path'
 import http from 'http';
 import SocketIO from 'socket.io';
+import express from 'express'
 import GameApi from './routes/Games';
 import {GameEvent, IGameApi, ROOM_GAME, WordEvent} from '@gameTypes';
 import words from '@shared/Words';
+import logger from '@shared/Logger'
 
+const app = express()
+export const httpServer = http.createServer(app);
 
-export const httpServer = http.createServer((req, res) => {
-    if (req.url === '/ping') {
-        res.statusCode = 200;
-        res.end('Server up');
-    }
-});
+app.get('/ping', (req, res) => res.end('Server up'))
+
+// Serve static assets
+const staticRoot = process.env.STATIC_ROOT ?? '../ui/build'
+const fallbackPage = path.resolve(staticRoot, 'index.html');
+if (fs.existsSync(fallbackPage)) {
+    httpServer.on('listening', () => logger.info('Serving static files from: ' + staticRoot))
+    app.use(express.static(staticRoot));
+    app.use((req, res) => res.sendFile(fallbackPage))
+}
 
 const io = SocketIO(httpServer, {
     path: '/api',
